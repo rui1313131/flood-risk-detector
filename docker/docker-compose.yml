@@ -1,0 +1,44 @@
+# Local VLM (Gemma 3) via Ollama.
+#
+# Image and model are pinned for reproducibility — bumping either should be
+# a deliberate edit, not "latest" drift.
+#
+# Usage:
+#   cd docker/
+#   docker compose up -d                                  # start the server
+#   docker compose exec ollama ollama pull gemma3:4b      # one-time model pull
+#   curl http://localhost:11434/api/tags                  # sanity check
+#
+# After the model is pulled the volume persists it; subsequent `up`s are fast.
+
+services:
+  ollama:
+    # Pinned. Update by editing this tag, not by relying on "latest".
+    image: ollama/ollama:0.5.7
+    container_name: flood_risk_vlm
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      # Keep models loaded for the whole session — avoids re-load latency between sinks.
+      - OLLAMA_KEEP_ALIVE=24h
+      # Deterministic-ish: single-thread sampling reduces nondeterminism a bit.
+      - OLLAMA_NUM_PARALLEL=1
+    # Uncomment the next block if you have an NVIDIA GPU + nvidia-container-toolkit.
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  ollama_models:

@@ -1,0 +1,15 @@
+# heavy data / generated artifacts — not pushed to GitHub
+__pycache__/
+*.py[cod]
+.venv/
+.claude/
+cache/
+prefetch/
+tests/
+
+# experiment outputs
+docs/EXPERIMENT_SLIDES.pptx
+docs/experiment_images/
+
+# editor backups
+*.bak
